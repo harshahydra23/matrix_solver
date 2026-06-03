@@ -559,20 +559,17 @@
 
 <div class="app">
 
-  <!-- Header -->
   <div class="header">
     <div class="logo-badge"><div class="logo-dot"></div> Matrix Solver</div>
     <h1>Free Matrix <span>Solver</span></h1>
     <p class="subtitle">Step-by-Step Linear Algebra Calculator · Eigenvalues · Eigenvectors · Determinants · Inverses · LU Decomposition</p>
   </div>
 
-  <!-- Operations -->
   <div class="glass-card">
     <div class="section-label">Operation</div>
     <div class="ops-wrap" id="opsWrap"></div>
   </div>
 
-  <!-- Matrix Input -->
   <div class="glass-card">
     <div class="section-label">Matrix Input</div>
 
@@ -615,7 +612,6 @@
 
 </div>
 
-<!-- Interactive Site Footer -->
 <footer class="site-footer">
   <div class="footer-divider"></div>
   
@@ -697,6 +693,7 @@ function rebuildMatrices() {
     sep.style.cssText = 'display:flex;align-items:center;font-size:28px;color:var(--text-3);padding-top:26px;';
     sep.textContent = op.id === 'add' ? '+' : '×';
     row.appendChild(sep);
+    // Fixed Matrix B Rows to securely match Matrix A Columns for standard Multiplication Rules
     row.appendChild(buildMatrixBlock('B', sizes.colsA, sizes.colsB));
   }
 }
@@ -894,78 +891,16 @@ function eigenvalues4(m) {
   return evs.slice(0,4);
 }
 
-function solveCubic(a,b,c,d) {
-  b/=a;c/=a;d/=a;
-  const p=(3*c-b*b)/3, q=(2*b*b*b-9*b*c+27*d)/27, D=q*q/4+p*p*p/27, sh=-b/3;
-  if(D>1e-10){
-    const u=Math.cbrt(-q/2+Math.sqrt(D)), v=Math.cbrt(-q/2-Math.sqrt(D));
-    return [{re:sh+u+v,im:0}];
-  }
-  if(D>-1e-10){
-    const u=Math.cbrt(-q/2); return [{re:sh+2*u,im:0},{re:sh-u,im:0}];
-  }
-  const r2=Math.sqrt(-p*p*p/27), th=Math.acos(Math.max(-1,Math.min(1,-q/(2*r2)))), m2=2*Math.cbrt(r2);
-  return [
-    {re:sh+m2*Math.cos(th/3),im:0},
-    {re:sh+m2*Math.cos((th+2*Math.PI)/3),im:0},
-    {re:sh+m2*Math.cos((th+4*Math.PI)/3),im:0}
-  ];
-}
-
-function getEigenvalues(m) {
-  const n=m.length;
-  if(n===2) return eigenvalues2(m);
-  if(n===3) return eigenvalues3(m);
-  if(n===4) return eigenvalues4(m);
-  throw new Error(`Eigenvalue solver supports 2×2 to 4×4 matrices`);
-}
-
-function eigenvector(m, lambda) {
-  const n=m.length;
-  const A=m.map((r,i)=>r.map((v,j)=>i===j?v-lambda:v));
-  const r=rref(A);
-  const vec=Array(n).fill(0);
-  let pivotCols=[]; let row=0;
-  for(let c=0;c<n;c++){ if(row<n&&Math.abs(r[row][c])>1e-8){pivotCols.push(c);row++;} }
-  const free=Array.from({length:n},(_,i)=>i).filter(i=>!pivotCols.includes(i));
-  if(free.length===0){ vec[n-1]=1; return vec; }
-  vec[free[0]]=1;
-  for(let i=0;i<pivotCols.length;i++){
-    let s=0;
-    for(let j=0;j<n;j++) if(j!==pivotCols[i]) s+=r[i][j]*vec[j];
-    vec[pivotCols[i]]=-s;
-  }
-  const nm=Math.sqrt(vec.reduce((s,v)=>s+v*v,0));
-  return nm>1e-12 ? vec.map(v=>v/nm) : vec;
-}
-
-function charPoly2(m) {
-  const t=trace(m), d=det(m);
-  return `λ² − ${fmt(t)}λ + ${fmt(d)} = 0`;
-}
-function charPoly3(m) {
-  const t=trace(m), b=m[0][0]*m[1][1]+m[1][1]*m[2][2]+m[0][0]*m[2][2]-m[0][1]*m[1][0]-m[1][2]*m[2][1]-m[0][2]*m[2][0], d=det(m);
-  return `−λ³ + ${fmt(t)}λ² − ${fmt(b)}λ + ${fmt(d)} = 0`;
-}
-
-// ─── Render helpers ────────────────────────────────────────────
-function renderMatrix(mat) {
-  const cols=mat[0].length;
-  let html=`<div class="result-matrix-grid" style="grid-template-columns:repeat(${cols},auto)">`;
-  mat.forEach(r=>r.forEach(v=>{ html+=`<div class="result-cell">${fmt(v)}</div>`; }));
-  return html+'</div>';
-}
-
 // ─── Main solver with Premium High-Digestibility Explanations ───
 function solve() {
   const op=getOp();
   const A=getMatrix('A');
   if(!A) return;
-  const res=document.getElementById('resultArea');
-  res.innerHTML='';
+  const res = document.getElementById('resultArea');
+  res.innerHTML = '';
 
-  let html='<div class="result-card"><div class="result-title">◈ Result — '+op.label+'</div>';
-  let stepsHtml='<div class="result-section"><div class="result-label">✏️ Step-by-Step Explanation</div><div class="steps-text">';
+  let html = '<div class="result-card"><div class="result-title">◈ Result — '+op.label+'</div>';
+  let stepsHtml = '<div class="result-section"><div class="result-label">✏️ Step-by-Step Explanation</div><div class="steps-text">';
 
   try {
     if(currentOp==='det'){
@@ -1131,9 +1066,30 @@ function solve() {
   res.innerHTML=html;
 }
 
+function solveCubic(a,b,c,d) {
+  b/=a;c/=a;d/=a;
+  const p=(3*c-b*b)/3, q=(2*b*b*b-9*b*c+27*d)/27, D=q*q/4+p*p*p/27, sh=-b/3;
+  if(D>1e-10){
+    const u=Math.cbrt(-q/2+Math.sqrt(D)), v=Math.cbrt(-q/2-Math.sqrt(D));
+    return [{re:sh+u+v,im:0}];
+  }
+  if(D>-1e-10){
+    const u=Math.cbrt(-q/2); return [{re:sh+2*u,im:0},{re:sh-u,im:0}];
+  }
+  const r2=Math.sqrt(-p*p*p/27), th=Math.acos(Math.max(-1,Math.min(1,-q/(2*r2)))), m2=2*Math.cbrt(r2);
+  return [
+    {re:sh+m2*Math.cos(th/3),im:0},
+    {re:sh+m2*Math.cos((th+2*Math.PI)/3),im:0},
+    {re:sh+m2*Math.cos((th+4*Math.PI)/3),im:0}
+  ];
+}
+
 // ─── Init ──────────────────────────────────────────────────────
 buildOps();
 rebuildMatrices();
 </script>
+
+<script defer src="/_vercel/insights/script.js"></script>
+
 </body>
 </html>
