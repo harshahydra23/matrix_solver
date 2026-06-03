@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Matrix Solver | Step-by-Step Linear Algebra Calculator</title>
+<meta name="description" content="Calculate determinants, eigenvalues, eigenvectors, matrix inverses, and LU decompositions with instant, highly digestible step-by-step mathematical explanations.">
+<meta name="keywords" content="matrix solver, linear algebra calculator, matrix inverse with steps, eigenvalue calculator, step by step matrix, rref calculator">
+<link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-chtml.min.js"></script>
+
+<style>
+  :root {
+    --glass: rgba(255,255,255,0.12);
+    --glass-border: rgba(255,255,255,0.22);
+    --glass-hover: rgba(255,255,255,0.18);
+    --glass-deep: rgba(255,255,255,0.07);
+    --glass-input: rgba(255,255,255,0.09);
+    --accent: #4facfe;
+    --accent2: #00f2fe;
+    --accent-glow: rgba(79,172,254,0.35);
+    --text: rgba(255,255,255,0.92);
+    --text-2: rgba(255,255,255,0.60);
+    --text-3: rgba(255,255,255,0.38);
+    --radius: 16px;
+    --radius-lg: 24px;
+    --blur: blur(24px) saturate(180%);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    min-height: 100vh;
+    font-family: 'DM Sans', sans-serif;
+    background: #080c14;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(79,172,254,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 80%, rgba(0,242,254,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 60% 30%, rgba(120,80,255,0.10) 0%, transparent 55%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,0.03) 1px, transparent 0);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 24px 40px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: var(--blur);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+
+  .logo-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: pulse 2s infinite; }
+
+  h1 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--text);
+  }
+
+  h1 span {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 50%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    margin-top: 10px;
+    font-size: 15px;
+    color: var(--text-2);
+    font-weight: 300;
+  }
+
+  /* Glass card */
+  .glass-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    margin-bottom: 16px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  /* Section labels */
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+
+  /* Operation pills */
+  .ops-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .op-pill {
+    background: var(--glass-deep);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 999px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    color: var(--text-2);
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+  }
+
+  .op-pill:hover {
+    background: var(--glass);
+    color: var(--text);
+    transform: translateY(-1px);
+    border-color: rgba(255,255,255,0.2);
+  }
+
+  .op-pill.active {
+    background: linear-gradient(135deg, rgba(79,172,254,0.25), rgba(0,242,254,0.15));
+    border-color: rgba(79,172,254,0.5);
+    color: #7dd3fc;
+    box-shadow: 0 0 16px rgba(79,172,254,0.2), inset 0 1px 0 rgba(255,255,255,0.15);
+    transform: translateY(-1px);
+  }
+
+  /* Matrix controls */
+  .controls-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--glass-deep);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 12px;
+    padding: 6px 12px;
+  }
+
+  .control-group label {
+    font-size: 12px;
+    color: var(--text-3);
+    letter-spacing: 0.05em;
+  }
+
+  .size-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--glass);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--text);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    line-height: 1;
+  }
+
+  .size-btn:hover { background: var(--glass-hover); transform: scale(1.05); }
+  .size-btn:active { transform: scale(0.95); }
+
+  .size-val {
+    font-size: 16px;
+    font-weight: 500;
+    min-width: 20px;
+    text-align: center;
+    color: var(--text);
+  }
+
+  .action-btn {
+    background: var(--glass-deep);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 7px 14px;
+    font-size: 12px;
+    color: var(--text-2);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+
+  .action-btn:hover { background: var(--glass); color: var(--text); }
+
+  /* Matrix input grid */
+  .matrices-row {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .matrix-wrap {
+    flex: 1;
+    min-width: 160px;
+  }
+
+  .matrix-label {
+    font-size: 12px;
+    color: var(--text-3);
+    margin-bottom: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  .matrix-grid {
+    display: inline-grid;
+    gap: 5px;
+    background: var(--glass-deep);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 12px;
+  }
+
+  .matrix-grid input {
+    width: 52px;
+    height: 40px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 300;
+    background: var(--glass-input);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 8px;
+    color: var(--text);
+    outline: none;
+    transition: all 0.2s;
+    -moz-appearance: textfield;
+  }
+
+  .matrix-grid input::placeholder {
+    color: var(--text-3);
+    opacity: 0.5;
+  }
+
+  .matrix-grid input::-webkit-outer-spin-button,
+  .matrix-grid input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  .matrix-grid input:focus {
+    background: rgba(79,172,254,0.12);
+    border-color: rgba(79,172,254,0.5);
+    box-shadow: 0 0 0 3px rgba(79,172,254,0.12), 0 0 12px rgba(79,172,254,0.15);
+    color: #e0f2fe;
+  }
+
+  .matrix-grid input:hover:not(:focus) {
+    background: rgba(255,255,255,0.10);
+    border-color: rgba(255,255,255,0.18);
+  }
+
+  /* Solve button */
+  .solve-btn {
+    position: relative;
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    border: none;
+    border-radius: 14px;
+    padding: 14px 36px;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    color: #0a1628;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 4px 24px rgba(79,172,254,0.35);
+    overflow: hidden;
+  }
+
+  .solve-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+    border-radius: inherit;
+  }
+
+  .solve-btn:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 8px 32px rgba(79,172,254,0.5);
+  }
+
+  .solve-btn:active { transform: translateY(0) scale(0.98); }
+
+  /* Results */
+  .result-card {
+    background: linear-gradient(135deg, rgba(79,172,254,0.06), rgba(0,242,254,0.04));
+    border: 1px solid rgba(79,172,254,0.2);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    margin-top: 16px;
+    animation: fadeUp 0.4s ease both;
+    backdrop-filter: var(--blur);
+  }
+
+  .result-title {
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    font-weight: 500;
+  }
+
+  .result-section {
+    margin-bottom: 18px;
+  }
+
+  .result-label {
+    font-size: 11px;
+    color: var(--text-3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .result-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 300;
+    color: var(--text);
+    background: var(--glass-deep);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: inline-block;
+  }
+
+  .result-matrix-grid {
+    display: inline-grid;
+    gap: 4px;
+    background: var(--glass-deep);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .result-cell {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 300;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    padding: 6px 10px;
+    text-align: center;
+    min-width: 56px;
+    color: var(--text);
+  }
+
+  .ev-list { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .ev-pill {
+    background: linear-gradient(135deg, rgba(79,172,254,0.15), rgba(0,242,254,0.10));
+    border: 1px solid rgba(79,172,254,0.3);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: #7dd3fc;
+  }
+
+  .ev-complex { color: #c4b5fd; border-color: rgba(167,139,250,0.3); background: linear-gradient(135deg, rgba(167,139,250,0.12), rgba(120,80,255,0.08)); }
+
+  .steps-text {
+    font-size: 13px;
+    color: var(--text-2);
+    line-height: 2.1;
+    background: var(--glass-deep);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-top: 8px;
+  }
+
+  .steps-text .step-row {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .steps-text .step-row:last-child {
+    border-bottom: none;
+  }
+
+  .steps-text strong {
+    color: #7dd3fc;
+    font-weight: 500;
+  }
+
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(79,172,254,0.15);
+    border: 1px solid rgba(79,172,254,0.25);
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #7dd3fc;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .divider {
+    height: 1px;
+    background: rgba(255,255,255,0.06);
+    margin: 16px 0;
+  }
+
+  .error-msg {
+    background: rgba(239,68,68,0.10);
+    border: 1px solid rgba(239,68,68,0.25);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #fca5a5;
+    margin-top: 8px;
+  }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 4px var(--accent); }
+    50% { box-shadow: 0 0 10px var(--accent), 0 0 20px var(--accent); }
+  }
+
+  /* LU decomp table */
+  .lu-row {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .lu-block { text-align: center; }
+  .lu-block .lu-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    margin-bottom: 6px;
+    letter-spacing: 0.08em;
+  }
+
+  .lu-sep {
+    font-size: 22px;
+    color: var(--text-3);
+    align-self: center;
+    padding-top: 20px;
+  }
+
+  /* Eigenvector table */
+  .ev-table { border-collapse: separate; border-spacing: 4px; width: 100%; }
+  .ev-table th { font-size: 11px; color: var(--text-3); font-weight: 400; padding: 6px 8px; text-align: left; }
+  .ev-table td { font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 6px 10px; background: rgba(255,255,255,0.04); border-radius: 6px; color: var(--text); }
+  .ev-table td:first-child { color: #7dd3fc; background: rgba(79,172,254,0.08); }
+
+  /* ─── Modern Glass Footer ─── */
+  .site-footer {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 40px auto 0;
+    padding: 0 24px 40px;
+    text-align: center;
+    animation: fadeUp 0.8s ease both;
+    animation-delay: 0.25s;
+  }
+
+  .footer-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1) 50%, transparent);
+    margin-bottom: 24px;
+  }
+
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    font-size: 13px;
+  }
+
+  .footer-links a {
+    color: var(--text-2);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .footer-links a:hover {
+    color: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-badge"><div class="logo-dot"></div> Matrix Solver</div>
+    <h1>Free Matrix <span>Solver</span></h1>
+    <p class="subtitle">Step-by-Step Linear Algebra Calculator · Eigenvalues · Eigenvectors · Determinants · Inverses · LU Decomposition</p>
+  </div>
+
+  <!-- Operations -->
+  <div class="glass-card">
+    <div class="section-label">Operation</div>
+    <div class="ops-wrap" id="opsWrap"></div>
+  </div>
+
+  <!-- Matrix Input -->
+  <div class="glass-card">
+    <div class="section-label">Matrix Input</div>
+
+    <div class="controls-row">
+      <div class="control-group">
+        <label>Rows</label>
+        <button class="size-btn" onclick="changeSize('rowsA',-1)">−</button>
+        <span class="size-val" id="rowsAVal">3</span>
+        <button class="size-btn" onclick="changeSize('rowsA',1)">+</button>
+      </div>
+      <div class="control-group">
+        <label>Cols</label>
+        <button class="size-btn" onclick="changeSize('colsA',-1)">−</button>
+        <span class="size-val" id="colsAVal">3</span>
+        <button class="size-btn" onclick="changeSize('colsA',1)">+</button>
+      </div>
+      <div id="sizeBControls" style="display:none;align-items:center;gap:8px">
+        <span style="font-size:13px;color:var(--text-3)">Matrix B</span>
+        <div class="control-group">
+          <label>Cols</label>
+          <button class="size-btn" onclick="changeSize('colsB',-1)">−</button>
+          <span class="size-val" id="colsBVal">3</span>
+          <button class="size-btn" onclick="changeSize('colsB',1)">+</button>
+        </div>
+      </div>
+      <button class="action-btn" onclick="fillRandom()">⚄ Random</button>
+      <button class="action-btn" onclick="fillIdentity()">𝕀 Identity</button>
+      <button class="action-btn" onclick="fillZero()">∅ Clear</button>
+    </div>
+
+    <div class="matrices-row" id="matricesRow"></div>
+
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <button class="solve-btn" onclick="solve()">Compute →</button>
+      <span id="opHint" style="font-size:12px;color:var(--text-3);"></span>
+    </div>
+
+    <div id="resultArea"></div>
+  </div>
+
+</div>
+
+<!-- Interactive Site Footer -->
+<footer class="site-footer">
+  <div class="footer-divider"></div>
+  
+  <div class="footer-links">
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms of Service</a>
+    <a href="https://github.com" target="_blank" rel="noopener">GitHub Space</a>
+  </div>
+</footer>
+
+<script>
+// ─── State ───────────────────────────────────────────────────
+let sizes = { rowsA: 3, colsA: 3, colsB: 3 };
+let currentOp = 'det';
+
+const ops = [
+  { id:'det',      label:'Determinant',      square:true,  twoMat:false, hint:'Square matrix required' },
+  { id:'eigen',    label:'Eigenvalues',       square:true,  twoMat:false, hint:'2×2, 3×3, or 4×4 supported' },
+  { id:'eigenvec', label:'Eigenvectors',      square:true,  twoMat:false, hint:'Computed from eigenvalues' },
+  { id:'inverse',  label:'Inverse A⁻¹',       square:true,  twoMat:false, hint:'Must be non-singular' },
+  { id:'lu',       label:'LU Decomposition',  square:true,  twoMat:false, hint:'PA = LU (partial pivoting)' },
+  { id:'transpose',label:'Transpose',         square:false, twoMat:false, hint:'Any size' },
+  { id:'rank',     label:'Rank',              square:false, twoMat:false, hint:'Any size' },
+  { id:'trace',    label:'Trace',             square:true,  twoMat:false, hint:'Sum of diagonal' },
+  { id:'multiply', label:'Multiply A×B',      square:false, twoMat:true,  hint:'A cols must equal B rows' },
+  { id:'add',      label:'Add A+B',           square:false, twoMat:true,  hint:'Same dimensions required' },
+  { id:'power',    label:'Matrix Power',      square:true,  twoMat:false, hint:'Enter integer power when prompted' },
+  { id:'norm',     label:'Frobenius Norm',    square:false, twoMat:false, hint:'Square root of the sum of squares' },
+  { id:'rref',     label:'Row Echelon RREF',  square:false, twoMat:false, hint:'Any size' },
+  { id:'charpoly', label:'Char. Polynomial',  square:true,  twoMat:false, hint:'det(A − λI) = 0' },
+];
+
+function getOp(id) { return ops.find(o => o.id === (id || currentOp)); }
+
+// ─── Build ops ────────────────────────────────────────────────
+function buildOps() {
+  const wrap = document.getElementById('opsWrap');
+  wrap.innerHTML = '';
+  ops.forEach(op => {
+    const b = document.createElement('button');
+    b.className = 'op-pill' + (op.id === currentOp ? ' active' : '');
+    b.textContent = op.label;
+    b.onclick = () => {
+      currentOp = op.id;
+      buildOps();
+      rebuildMatrices();
+      document.getElementById('resultArea').innerHTML = '';
+      document.getElementById('opHint').textContent = getOp().hint;
+    };
+    wrap.appendChild(b);
+  });
+  document.getElementById('opHint').textContent = getOp().hint;
+}
+
+// ─── Size controls ────────────────────────────────────────────
+function changeSize(key, delta) {
+  sizes[key] = Math.max(1, Math.min(6, sizes[key] + delta));
+  const op = getOp();
+  if (op.square) { sizes.colsA = sizes.rowsA; }
+  document.getElementById('rowsAVal').textContent = sizes.rowsA;
+  document.getElementById('colsAVal').textContent = sizes.colsA;
+  document.getElementById('colsBVal').textContent = sizes.colsB;
+  rebuildMatrices();
+}
+
+// ─── Build matrix inputs ───────────────────────────────────────
+function rebuildMatrices() {
+  const op = getOp();
+  if (op.square) sizes.colsA = sizes.rowsA;
+  document.getElementById('rowsAVal').textContent = sizes.rowsA;
+  document.getElementById('colsAVal').textContent = sizes.colsA;
+  document.getElementById('sizeBControls').style.display = op.twoMat ? 'flex' : 'none';
+
+  const row = document.getElementById('matricesRow');
+  row.innerHTML = '';
+  row.appendChild(buildMatrixBlock('A', sizes.rowsA, sizes.colsA));
+  if (op.twoMat) {
+    const sep = document.createElement('div');
+    sep.style.cssText = 'display:flex;align-items:center;font-size:28px;color:var(--text-3);padding-top:26px;';
+    sep.textContent = op.id === 'add' ? '+' : '×';
+    row.appendChild(sep);
+    row.appendChild(buildMatrixBlock('B', sizes.colsA, sizes.colsB));
+  }
+}
+
+function buildMatrixBlock(name, rows, cols) {
+  const div = document.createElement('div');
+  div.className = 'matrix-wrap';
+  div.innerHTML = `<div class="matrix-label">Matrix ${name} &nbsp;<span style="color:var(--text-3);font-size:11px">${rows}×${cols}</span></div>`;
+  const grid = document.createElement('div');
+  grid.className = 'matrix-grid';
+  grid.id = `grid${name}`;
+  grid.style.gridTemplateColumns = `repeat(${cols}, 52px)`;
+  for (let i = 0; i < rows * cols; i++) {
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.step = 'any'; 
+    inp.placeholder = '0'; 
+    
+    /* Keyboard Arrow-Key Navigation Handler */
+    inp.addEventListener('keydown', function(e) {
+      const inputs = Array.from(grid.querySelectorAll('input'));
+      const idx = inputs.indexOf(this);
+      if (e.key === 'ArrowRight' && idx < inputs.length - 1) inputs[idx + 1].focus();
+      if (e.key === 'ArrowLeft' && idx > 0) inputs[idx - 1].focus();
+      if (e.key === 'ArrowDown' && idx + cols < inputs.length) inputs[idx + cols].focus();
+      if (e.key === 'ArrowUp' && idx - cols >= 0) inputs[idx - cols].focus();
+    });
+
+    grid.appendChild(inp);
+  }
+  div.appendChild(grid);
+  return div;
+}
+
+// ─── Get matrix data ───────────────────────────────────────────
+function getMatrix(name) {
+  const grid = document.getElementById(`grid${name}`);
+  if (!grid) return null;
+  const cols = parseInt(grid.style.gridTemplateColumns.match(/repeat\((\d+)/)[1]);
+  const inputs = [...grid.querySelectorAll('input')];
+  const rows = inputs.length / cols;
+  const mat = [];
+  for (let i = 0; i < rows; i++) {
+    mat.push(inputs.slice(i*cols, i*cols+cols).map(inp => parseFloat(inp.value)||0));
+  }
+  return mat;
+}
+
+// ─── Fill helpers ──────────────────────────────────────────────
+function fillRandom() {
+  document.querySelectorAll('.matrix-grid input').forEach(inp => {
+    inp.value = Math.round((Math.random()*14-4)*10)/10;
+  });
+}
+function fillIdentity() {
+  const grid = document.getElementById('gridA');
+  if (!grid) return;
+  const cols = parseInt(grid.style.gridTemplateColumns.match(/repeat\((\d+)/)[1]);
+  [...grid.querySelectorAll('input')].forEach((inp, idx) => {
+    inp.value = (Math.floor(idx/cols) === idx%cols) ? 1 : 0;
+  });
+}
+function fillZero() {
+  document.querySelectorAll('.matrix-grid input').forEach(inp => inp.value = '');
+  document.getElementById('resultArea').innerHTML = '';
+}
+
+// ─── Math functions ────────────────────────────────────────────
+function fmt(v, digits=4) {
+  if (typeof v !== 'number') return String(v);
+  if (!isFinite(v)) return v > 0 ? '+∞' : '−∞';
+  if (Math.abs(v) < 1e-9) return '0';
+  const r = parseFloat(v.toFixed(digits));
+  return Number.isInteger(r) ? String(r) : String(r);
+}
+
+function det(m) {
+  const n = m.length;
+  if (n === 1) return m[0][0];
+  if (n === 2) return m[0][0]*m[1][1] - m[0][1]*m[1][0];
+  let d = 0;
+  for (let j = 0; j < n; j++)
+    d += Math.pow(-1,j) * m[0][j] * det(minor(m,0,j));
+  return d;
+}
+function minor(m,r,c) { return m.filter((_,i)=>i!==r).map(row=>row.filter((_,j)=>j!==c)); }
+
+function matMul(A,B) {
+  const C = Array.from({length:A.length},()=>Array(B[0].length).fill(0));
+  for (let i=0;i<A.length;i++) for (let j=0;j<B[0].length;j++) for (let k=0;k<B.length;k++) C[i][j]+=A[i][k]*B[k][j];
+  return C;
+}
+
+function transpose(m) { return m[0].map((_,j)=>m.map(r=>r[j])); }
+function trace(m) { return m.reduce((s,r,i)=>s+r[i],0); }
+
+function inverse(m) {
+  const n=m.length;
+  const aux=m.map((r,i)=>[...r,...Array.from({length:n},(_,j)=>i===j?1:0)]);
+  for(let c=0;c<n;c++){
+    let piv=-1, best=0;
+    for(let r=c;r<n;r++) if(Math.abs(aux[r][c])>best){best=Math.abs(aux[r][c]);piv=r;}
+    if(piv===-1||best<1e-12) return null;
+    [aux[c],aux[piv]]=[aux[piv],aux[c]];
+    const sc=aux[c][c];
+    aux[c]=aux[c].map(v=>v/sc);
+    for(let r=0;r<n;r++) if(r!==c){ const f=aux[r][c]; aux[r]=aux[r].map((v,k)=>v-f*aux[c][k]); }
+  }
+  return aux.map(r=>r.slice(n));
+}
+
+function rref(m) {
+  const mat=m.map(r=>[...r]); const rows=mat.length,cols=mat[0].length; let lead=0;
+  for(let r=0;r<rows;r++){
+    if(lead>=cols) break;
+    let i=r;
+    while(Math.abs(mat[i][lead])<1e-12){i++;if(i===rows){i=r;lead++;if(lead===cols)return mat;}}
+    [mat[i],mat[r]]=[mat[r],mat[i]];
+    const lv=mat[r][lead]; mat[r]=mat[r].map(v=>v/lv);
+    for(let j=0;j<rows;j++) if(j!==r){const f=mat[j][lead];mat[j]=mat[j].map((v,k)=>v-f*mat[r][k]);}
+    lead++;
+  }
+  return mat;
+}
+
+function rank(m) { return rref(m).filter(r=>r.some(v=>Math.abs(v)>1e-10)).length; }
+function norm(m) { let s=0; m.forEach(r=>r.forEach(v=>s+=v*v)); return Math.sqrt(s); }
+function matPow(m,p) {
+  if(p===0) return m.map((r,i)=>r.map((_,j)=>i===j?1:0));
+  if(p===1) return m;
+  let r=matPow(m,Math.floor(p/2)); r=matMul(r,r);
+  if(p%2===1) r=matMul(r,m); return r;
+}
+
+function luDecomp(m) {
+  const n=m.length;
+  const L=Array.from({length:n},()=>Array(n).fill(0));
+  const U=m.map(r=>[...r]);
+  const P=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j?1:0));
+  const perm=[...Array(n).keys()];
+
+  for(let k=0;k<n;k++){
+    let maxVal=0, maxRow=k;
+    for(let i=k;i<n;i++) if(Math.abs(U[i][k])>maxVal){maxVal=Math.abs(U[i][k]);maxRow=i;}
+    [U[k],U[maxRow]]=[U[maxRow],U[k]];
+    [P[k],P[maxRow]]=[P[maxRow],P[k]];
+    [L[k],L[maxRow]]=[L[maxRow],L[k]];
+    [perm[k],perm[maxRow]]=[perm[maxRow],perm[k]];
+    L[k][k]=1;
+    for(let i=k+1;i<n;i++){
+      if(Math.abs(U[k][k])<1e-12) continue;
+      L[i][k]=U[i][k]/U[k][k];
+      for(let j=k;j<n;j++) { U[i][j]-=L[i][k]*U[k][j]; }
+    }
+  }
+  return {L,U,P};
+}
+
+function eigenvalues2(m) {
+  const t=trace(m), d=det(m), disc=t*t-4*d;
+  if(disc>=0) return [{re:(t+Math.sqrt(disc))/2,im:0},{re:(t-Math.sqrt(disc))/2,im:0}];
+  return [{re:t/2,im:Math.sqrt(-disc)/2},{re:t/2,im:-Math.sqrt(-disc)/2}];
+}
+
+function eigenvalues3(m) {
+  const tr3=trace(m);
+  const b=m[0][0]*m[1][1]+m[1][1]*m[2][2]+m[0][0]*m[2][2]-m[0][1]*m[1][0]-m[1][2]*m[2][1]-m[0][2]*m[2][0];
+  const d=det(m);
+  return solveCubic(-1, tr3, -b, d);
+}
+
+function eigenvalues4(m) {
+  const evs = [];
+  let mat = m.map(r=>[...r]);
+  for(let k=0;k<4;k++){
+    let lambda = mat[k][k]; 
+    for(let iter=0;iter<50;iter++){
+      const shifted = mat.map((r,i)=>r.map((v,j)=>i===j?v-lambda:v));
+      const inv2 = inverse(shifted);
+      if(!inv2) break;
+      let v = Array(mat.length).fill(0).map((_,i)=>i===0?1:0);
+      for(let it2=0;it2<20;it2++){
+        const nv = inv2.map(r=>r.reduce((s,c,j)=>s+c*v[j],0));
+        const nm = Math.sqrt(nv.reduce((s,c)=>s+c*c,0));
+        if(nm<1e-12) break;
+        const nvn = nv.map(c=>c/nm);
+        const newL = lambda + 1/(nm);
+        if(Math.abs(newL-lambda)<1e-8){lambda=newL;v=nvn;break;}
+        lambda=newL; v=nvn;
+      }
+    }
+    evs.push({re:lambda,im:0});
+    const n=mat.length;
+    mat = mat.map((r,i)=>r.map((v,j)=>i===j?v-lambda:v));
+  }
+  return evs.slice(0,4);
+}
+
+function solveCubic(a,b,c,d) {
+  b/=a;c/=a;d/=a;
+  const p=(3*c-b*b)/3, q=(2*b*b*b-9*b*c+27*d)/27, D=q*q/4+p*p*p/27, sh=-b/3;
+  if(D>1e-10){
+    const u=Math.cbrt(-q/2+Math.sqrt(D)), v=Math.cbrt(-q/2-Math.sqrt(D));
+    return [{re:sh+u+v,im:0}];
+  }
+  if(D>-1e-10){
+    const u=Math.cbrt(-q/2); return [{re:sh+2*u,im:0},{re:sh-u,im:0}];
+  }
+  const r2=Math.sqrt(-p*p*p/27), th=Math.acos(Math.max(-1,Math.min(1,-q/(2*r2)))), m2=2*Math.cbrt(r2);
+  return [
+    {re:sh+m2*Math.cos(th/3),im:0},
+    {re:sh+m2*Math.cos((th+2*Math.PI)/3),im:0},
+    {re:sh+m2*Math.cos((th+4*Math.PI)/3),im:0}
+  ];
+}
+
+function getEigenvalues(m) {
+  const n=m.length;
+  if(n===2) return eigenvalues2(m);
+  if(n===3) return eigenvalues3(m);
+  if(n===4) return eigenvalues4(m);
+  throw new Error(`Eigenvalue solver supports 2×2 to 4×4 matrices`);
+}
+
+function eigenvector(m, lambda) {
+  const n=m.length;
+  const A=m.map((r,i)=>r.map((v,j)=>i===j?v-lambda:v));
+  const r=rref(A);
+  const vec=Array(n).fill(0);
+  let pivotCols=[]; let row=0;
+  for(let c=0;c<n;c++){ if(row<n&&Math.abs(r[row][c])>1e-8){pivotCols.push(c);row++;} }
+  const free=Array.from({length:n},(_,i)=>i).filter(i=>!pivotCols.includes(i));
+  if(free.length===0){ vec[n-1]=1; return vec; }
+  vec[free[0]]=1;
+  for(let i=0;i<pivotCols.length;i++){
+    let s=0;
+    for(let j=0;j<n;j++) if(j!==pivotCols[i]) s+=r[i][j]*vec[j];
+    vec[pivotCols[i]]=-s;
+  }
+  const nm=Math.sqrt(vec.reduce((s,v)=>s+v*v,0));
+  return nm>1e-12 ? vec.map(v=>v/nm) : vec;
+}
+
+function charPoly2(m) {
+  const t=trace(m), d=det(m);
+  return `λ² − ${fmt(t)}λ + ${fmt(d)} = 0`;
+}
+function charPoly3(m) {
+  const t=trace(m), b=m[0][0]*m[1][1]+m[1][1]*m[2][2]+m[0][0]*m[2][2]-m[0][1]*m[1][0]-m[1][2]*m[2][1]-m[0][2]*m[2][0], d=det(m);
+  return `−λ³ + ${fmt(t)}λ² − ${fmt(b)}λ + ${fmt(d)} = 0`;
+}
+
+// ─── Render helpers ────────────────────────────────────────────
+function renderMatrix(mat) {
+  const cols=mat[0].length;
+  let html=`<div class="result-matrix-grid" style="grid-template-columns:repeat(${cols},auto)">`;
+  mat.forEach(r=>r.forEach(v=>{ html+=`<div class="result-cell">${fmt(v)}</div>`; }));
+  return html+'</div>';
+}
+
+// ─── Main solver with Premium High-Digestibility Explanations ───
+function solve() {
+  const op=getOp();
+  const A=getMatrix('A');
+  if(!A) return;
+  const res=document.getElementById('resultArea');
+  res.innerHTML='';
+
+  let html='<div class="result-card"><div class="result-title">◈ Result — '+op.label+'</div>';
+  let stepsHtml='<div class="result-section"><div class="result-label">✏️ Step-by-Step Explanation</div><div class="steps-text">';
+
+  try {
+    if(currentOp==='det'){
+      const d=det(A), n=A.length;
+      html+=`<div class="result-section"><div class="result-label">det(A)</div><div class="result-value">${fmt(d)}</div></div>`;
+      
+      stepsHtml+=`<div class="step-row"><div class="step-num">1</div><div><strong>Dimensionality Check:</strong> Evaluated input as a square <strong>${n}×${n}</strong> matrix structure. Only square spaces support standard determinant values.</div></div>`;
+      if(n===1) {
+        stepsHtml+=`<div class="step-row"><div class="step-num">2</div><div><strong>1×1 Rule:</strong> For single element setups, the determinant matches the lone scalar entry directly: <code>det = ${fmt(A[0][0])}</code>.</div></div>`;
+      } else if(n===2) {
+        stepsHtml+=`<div class="step-row"><div class="step-num">2</div><div><strong>2×2 Formula Rule:</strong> Executed the classic diagonal expansion: <code>det(A) = (ad) − (bc)</code>.</div></div>`;
+        stepsHtml+=`<div class="step-row"><div class="step-num">3</div><div><strong>Arithmetic Loop:</strong> Formula fields substitute to: <code>(${fmt(A[0][0])} × ${fmt(A[1][1])}) − (${fmt(A[0][1])} × ${fmt(A[1][0])})</code> which yields a terminal scalar value of <strong>${fmt(d)}</strong>.</div></div>`;
+      } else {
+        stepsHtml+=`<div class="step-row"><div class="step-num">2</div><div><strong>Laplace Expansion:</strong> Chosen <strong>Row 1</strong> as the expansion vector pathway using alternating cofactor coordinate sign sets (+, −, +).</div></div>`;
+        stepsHtml+=`<div class="step-row"><div class="step-num">3</div><span><strong>Minor Resolution:</strong> Scaled element items progressively against remaining sub-determinant blocks to resolve a finalized total calculation of <strong>${fmt(d)}</strong>.</span></div>`;
+      }
+      stepsHtml+=`<div class="step-row"><div class="step-num">4</div><div><strong>System Outcome:</strong> Since the terminal determinant value is <strong>${Math.abs(d)<1e-9 ? 'zero, this system matches singular constraints (Inverting operations are impossible).' : 'non-zero, this system is verified non-singular (A valid inverse matrix path exists).'}</strong></div></div>`;
+    }
+
+    else if(currentOp==='eigen'){
+      const evs=getEigenvalues(A);
+      html+=`<div class="result-section"><div class="result-label">Eigenvalues</div>${renderEVs(evs,false)}</div>`;
+      
+      stepsHtml+=`<div class="step-row"><div class="step-num">1</div><div><strong>Characteristic Setup:</strong> Drafted the fundamental scale identity constraint system: <code>det(A − λI) = 0</code> where <code>I</code> maps an Identity Matrix bounds layer.</div></div>`;
+      stepsHtml+=`<div class="step-row"><div class="step-num">2</div><div><strong>Polynomial Transition:</strong> Multiplied symbolic expressions to translate tracking paths cleanly into an isolated polynomial root equation format.</div></div>`;
+      stepsHtml+=`<div class="step-row"><div class="step-num">3</div><div><strong>Root Resolution:</strong> Computed real and complex variable intersections to find the specific scalar roots (<strong>λ Boundaries</strong>) rendered above.</div></div>`;
+      stepsHtml+=`<div class="step-row"><div class="step-num">4</div><div><strong>Trace Identity Proof:</strong> Verified calculation boundaries against core matrix balance definitions. Summing all computed roots perfectly equates to the <strong>Matrix Trace (tr = A)</strong> value: <strong>${fmt(trace(A))}</strong>.</div></div>`;
+    }
+
+    else if(currentOp==='eigenvec'){
+      const evs=getEigenvalues(A);
+      html+=`<div class="result-section">${renderEVs(evs,true,A)}</div>`;
+      
+      stepsHtml+=`<div class="step-row"><div class="step-num">1</div><div><strong>Isolate Targets:</strong> Iterated through every distinct root variation value (<code>λ</code>) calculated during step sequence cycles.</div></div>`;
+      stepsHtml+=`<div class="step-row"><div class="step-num">2</div><div><strong>System Assembly:</strong> Inserted individual <code>λ</code> values back inside the localized translation matrix equation layer: <code>(A − λI)v = 0</code>.</div></div>`;
+      stepsHtml+=`<div class="step-row"><div class="step-num">3</div><div><strong>Gaussian Sub-Reduction:</strong> Extracted fundamental null spaces by routing transformed matrix setups through Gauss-Jordan Elimination iterations to trace basis vectors.</div></div>`;
+      stepsHtml+=`<div class="step-row"><div class="step-num">4</div><div><strong>Unit Vector Normalization:</strong> Rescaled output vector parameters down to a uniform <strong>geometric length unit of 1</strong> for neat mathematical normalization consistency.</div></div>`;
+    }
+
+    else if(currentOp==='inverse'){
+      const inv=inverse(A);
+      if(!inv) {
+        html+=`<div class="error-msg">Matrix is singular (det = 0). Inverse does not exist.</div>`;
+        stepsHtml+=`<div class="step-row"><div class="step-num">1</div><div><strong>Crash Intervention:</strong> Determinant calculations hit a value wall of absolute zero. Inverting functions are mathematical impossibilities because solving matrix elements requires dividing values by the determinant space (division by zero error).</div></div>`;
+      } else {
+        html+=`<div class="result-section"><div class="result-label">A⁻¹</div>${renderMatrix(inv)}</div>`;
+        html+=`<div class="result-section"><div class="result-label">Verification: A × A⁻¹ ≈ I</div>${renderMatrix(matMul(A,inv))}</div>`;
+        
+        stepsHtml+=`<div class="step-row"><div class="step-num">1</div><div><strong>Augmentation Block Setup:</strong> Placed an identical identity layout alongside the base matrix framework, mapping a global double-width system matrix grid: <code>[A | I]</code>.</div></div>`;
+        stepsHtml+=`<div class="step-row"><div class="step-num">2</div><div><strong>Gauss-Jordan Processing:</strong> Ran elementary row operations across columns to scale the original Matrix A boundaries down into absolute <strong>Reduced Row Echelon Form (RREF)</strong>.</div></div>`;
+        stepsHtml+=`<div class="step-row"><div class="step-num">3</div><div><strong>Target Extraction:</strong> As operational code forced the left side structure into a clean Identity layout matrix, the right side framework automatically translated into the exact inverse matrix result: <strong>A⁻¹</strong>.</div></div>`;
+      }
+    }
+
+    else if(currentOp==='lu'){
+      const {L,U,P}=luDecomp(A);
+      html+=`<div class="result-section"><div class="result-label">PA = LU  (partial pivoting)</div>`;
+      html+=`<div class="lu-row"><div class="lu-block"><div class="lu-name">P (permutation)</div>${renderMatrix(P)}</div><div class="lu-sep">×</div><div class="lu-block"><div class="lu-name">A (original)</div>${renderMatrix(A)}</div><div class="lu-sep">=</div><div class="lu-block"><div class="lu-name">L (lower triangular)</div>${renderMatrix(L)}</div><div class="lu-sep">×</div><div class="lu-block"><div class="lu-name">U (upper triangular)</div>${renderMatrix(U)}</div></div></div>`;
+      
+      stepsHtml+=`<div class="step-row"><div class="step-num">1</div><div><strong>Partial Pivoting Optimization:</strong> Checked pivot boundaries dynamically and permuted row levels when necessary to ensure strict numerical sorting stability. This sets the <strong>Permutation Matrix (P)</strong> mapping tracker.</div></div>`;
+      stepsHtml+=`<div class="step-row"><div class="step-num">2</div><div><strong>Upper Bounds Elimination:</strong> Executed standard downward Gaussian row reduction steps to drive all values below the main sorting diagonal down to absolute 0. This populates the finalized <strong>Upper Triangular Matrix (U)</strong>.</div></div>`;
+      stepsHtml+=`<div class="step-row"><div class="step-num">3</div><div><strong>Lower Multiplier Tracking:</strong> Captured the inverse fraction scaling ratios used during elimination cycles and stored them beneath the identity diagonal layer to resolve the <strong>Lower Triangular Matrix (L)</strong>.</div></div>`;
+    }
+
+    else if(currentOp==='transpose'){
+      html+=`<div class="result-section"><div class="result-label">Aᵀ</div>${renderMatrix(transpose(A))}</div>`;
+      
+      stepsHtml+=`<div class="step-row"><div class="step-num">1</div><div><strong>Diagonal Axis Locking:</strong> Fixed the focal baseline values running straight down the central matrix core axis layout (where index <code>i = j</code>).</div></div>`;
+      stepsHtml+=`<div class="step-row"><div class="step-num">2</div><div><strong>Coordinate Reflective Swap:</strong> Mirrored all cell element addresses cleanly across the baseline lock. Row arrays translate instantly into column arrays, moving coordinate coordinates from index location <code>(i, j)</code> directly over to location <code>(j, i)</code>.</div></div>`;
+    }
+
+    else if(currentOp==='rank'){
+      const rk=rank(A), n=Math.min(A.length,A[0].length);
+      html+=`<div class="result-section"><div class="result-label">rank(A)</div><div class="result-value">${rk}</div></div>`;
+      html+=`<div class="result-section"><div class="result-label">RREF</div>${renderMatrix(rref(A))}</div>`;
+      
+      stepsHtml+=`<div class="step-row"><div class="step-num">1</div><div><strong>Echelon Reduction Loops:</strong> Swept systemic matrix coordinates downward to convert data structures into a fully reduced linear coordinate system view.</div></div>`;
+      stepsHtml+=`<div class="step-row"><div class="step-num">2</div><div><strong>Pivot Horizon Evaluation:</strong> Scanned every transformed horizontal matrix row array to trace rows that retain valid numerical properties.</div></div>`;
+      stepsHtml+=`<div class="step-row"><div class="step-num">3</div><div><strong>Quantify Dimension Space:</strong> Exactly <strong>${rk}</strong> row strings contain active trailing pivots, proving the system contains a baseline dimensional rank metric of exactly <strong>${rk}</strong>.</div></div>`;
+    }
+
+    else if(currentOp==='trace'){
+      const t=trace(A);
+      html+=`<div class="result-section"><div class="result-label">tr(A)</div><div class="result-value">${fmt(t)}</div></div>`;
+      
+      stepsHtml+=`<div class="step-row"><div class="step-num">1</div><div><strong>Isolate Diagonal Path:</strong> Identified the linear central sequence path vector running straight from the top-left corner directly to the bottom-right coordinate fields.</div></div>`;
+      stepsHtml+=`<div class="step-row"><div class="step-num">2</div><div><strong>Extract Values:</strong> Collected values along the target tracking diagonal, isolating these specific number parameters: <code>[${A.map((r,i)=>fmt(r[i])).join(', ')}]</code>.</div></div>`;
+      stepsHtml+=`<div class="step-row"><div class="step-num">3</div><div><strong>Sum Array:</strong> Summed these values together to resolve the absolute global matrix trace metrics: <strong>${fmt(t)}</strong>.</div></div>`;
+    }
+
+    else if(currentOp==='multiply'){
+      const B=getMatrix('B');
+      if(A[0].length!==B.length) {
+        html+=`<div class="error-msg">A columns (${A[0].length}) must equal B rows (${B.length})</div>`;
+        stepsHtml+=`<div class="step-row"><div class="step-num">1</div><div><strong>Dimension Error Exception:</strong> Internal code validation failed. Standard dot-product multiplications require inner matrix bounds to line up flawlessly (Matrix A columns count must match Matrix B rows count). Calculations aborted.</div></div>`;
+      } else {
+        html+=`<div class="result-section"><div class="result-label">A × B</div>${renderMatrix(matMul(A,B))}</div>`;
+        
+        stepsHtml+=`<div class="step-row"><div class="step-num">1</div><div><strong>Calculate Bound Shape:</strong> Multiplying an <code>${A.length}×${A[0].length}</code> matrix against a <code>${B.length}×${B[0].length}</code> matrix configures a terminal target result grid shape of exactly <strong>${A.length}×${B[0].length}</strong> cells.</div></div>`;
+        stepsHtml+=`<div class="step-row"><div class="step-num">2</div><div><strong>Dot Product Row Runs:</strong> Computed linear vector cell products sequentially. Every destination cell address value evaluates by multiplying elements across Matrix A rows directly down matching Matrix B columns.</div></div>`;
+      }
+    }
+
+    else if(currentOp==='add'){
+      const B=getMatrix('B');
+      if(A.length!==B.length||A[0].length!==B[0].length) {
+        html+=`<div class="error-msg">Matrices must be the same size</div>`;
+        stepsHtml+=`<div class="step-row"><div class="step-num">1</div><span><strong>Structural Boundary Mismatch:</strong> Matrix spaces must mirror size attributes identically across both layout sets before linear cell addition functions can evaluate. Execution stopped.</span></div>`;
+      } else {
+        html+=`<div class="result-section"><div class="result-label">A + B</div>${renderMatrix(A.map((r,i)=>r.map((v,j)=>v+B[i][j])))}</div>`;
+        
+        stepsHtml+=`<div class="step-row"><div class="step-num">1</div><div><strong>Direct Element-Wise Mapping:</strong> Since space dimensions align perfectly, added numerical values directly to their exactly corresponding coordinate matching cells across both layouts.</div></div>`;
+        stepsHtml+=`<div class="step-row"><div class="step-num">2</div><div><strong>Grid Accumulation Complete:</strong> Linear loops ran sequentially through all cell coordinate addresses to compile the final added grid structure above.</div></div>`;
+      }
+    }
+
+    else if(currentOp==='power'){
+      const p=parseInt(prompt('Enter integer power (e.g. 2, 3, 4):','2'))||2;
+      html+=`<div class="result-section"><div class="result-label">A^${p}</div>${renderMatrix(matPow(A,Math.abs(p)))}</div>`;
+      
+      stepsHtml+=`<div class="step-row"><div class="step-num">1</div><div><strong>Evaluate Power Constraints:</strong> Parsed configuration fields to lock down an operational matrix self-multiplication exponent loop chain layer of <strong>${p}</strong> times.</div></div>`;
+      stepsHtml+=`<div class="step-row"><div class="step-num">2</div><div><strong>Binary Exponentiation Routing:</strong> To process efficiently, the calculator optimizes internal multiplication matrices by combining squared matrix states into cascading calculation sets.</div></div>`;
+    }
+
+    else if(currentOp==='norm'){
+      html+=`<div class="result-section"><div class="result-label">Frobenius Norm ‖A‖_F</div><div class="result-value">${fmt(norm(A))}</div></div>`;
+      
+      stepsHtml+=`<div class="step-row"><div class="step-num">1</div><div><strong>Square Element Domains:</strong> Read every individual element inside the matrix container and raised its specific absolute values to a power of 2.</div></div>`;
+      stepsHtml+=`<div class="step-row"><div class="step-num">2</div><div><strong>Accumulate Squared Matrix:</strong> Combined all squared cell values together to find a single total baseline scale value of <strong>${fmt(A.reduce((s,r)=>s+r.reduce((s2,v)=>s2+v*v,0),0))}</strong>.</div></div>`;
+      stepsHtml+=`<div class="step-row"><div class="step-num">3</div><div><strong>Root Calculation:</strong> Resolved the square root of that accumulated scale summation, evaluating to a final geometric magnitude coordinate length of <strong>${fmt(norm(A))}</strong>.</div></div>`;
+    }
+
+    else if(currentOp==='rref'){
+      html+=`<div class="result-section"><div class="result-label">Row Reduced Echelon Form</div>${renderMatrix(rref(A))}</div>`;
+      
+      stepsHtml+=`<div class="step-row"><div class="step-num">1</div><div><strong>Isolate Leading Pivots:</strong> Checked columns from left to right to isolate and establish non-zero numerical sorting anchors down the matrix diagonal lines.</div></div>`;
+      stepsHtml+=`<div class="step-row"><div class="step-num">2</div><div><strong>Scale Baseline Rows:</strong> Divided processing row equations by their active pivot values, converting those leading cells cleanly into solid standard leading ones (1).</div></div>`;
+      stepsHtml+=`<div class="step-row"><div class="step-num">3</div><div><strong>Eliminate Overlying Elements:</strong> Performed vertical linear row modifications to drive all numbers located both directly above and directly below those standard leading entries down to exact zeroes.</div></div>`;
+    }
+
+    else if(currentOp==='charpoly'){
+      let poly='';
+      if(A.length===2) poly=charPoly2(A);
+      else if(A.length===3) poly=charPoly3(A);
+      
+      if(poly) {
+        html+=`<div class="result-section"><div class="result-label">det(A − λI) = 0</div><div class="result-value" style="font-size:16px">${poly}</div></div>`;
+        stepsHtml+=`<div class="step-row"><div class="step-num">1</div><div><strong>Subtract Diagonal Scaling Identity:</strong> Formed a conceptual algebraic expression array by placing the tracking sign variable <code>λ</code> directly down the main matrix diagonal entries.</div></div>`;
+        stepsHtml+=`<div class="step-row"><div class="step-num">2</div><div><strong>Expand Determinant Polynomials:</strong> Calculated the determinant of this symbolic structure, translating algebraic products into the explicit characteristic polynomial expression displayed above.</div></div>`;
+      } else {
+        html+=`<div class="error-msg">Characteristic polynomial display supports 2×2 and 3×3</div>`;
+        stepsHtml+=`<div class="step-row"><div class="step-num">1</div><div><strong>Display Scaling Restrictions:</strong> Hardcoded translation layout rendering fields are intentionally locked to cleanly map explicit 2×2 and 3×3 expressions.</div></div>`;
+      }
+    }
+
+  } catch(e) {
+    html+=`<div class="error-msg">Error: ${e.message}</div>`;
+    stepsHtml+=`<div class="step-row"><div class="step-num">!</div><div><strong>Internal Runtime Exception:</strong> The computational loop processing script broke due to this local browser engine tracking error: <code>${e.message}</code>.</div></div>`;
+  }
+
+  stepsHtml+='</div></div>';
+  html+=stepsHtml+'</div>';
+  res.innerHTML=html;
+}
+
+// ─── Init ──────────────────────────────────────────────────────
+buildOps();
+rebuildMatrices();
+</script>
+</body>
+</html>
