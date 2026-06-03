@@ -1,0 +1,22 @@
+{
+  "name": "matrix-solver",
+  "version": "1.0.0",
+  "description": "Free Matrix Solver | Step-by-Step Linear Algebra Calculator",
+  "type": "module",
+  "scripts": {
+    "dev": "python -m http.server 8000",
+    "build": "echo 'Static HTML build - no build step needed'",
+    "lint": "echo 'No linter configured for vanilla HTML'"
+  },
+  "keywords": [
+    "matrix",
+    "solver",
+    "linear-algebra",
+    "calculator"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@vercel/analytics": "^1.4.1"
+  }
+}
